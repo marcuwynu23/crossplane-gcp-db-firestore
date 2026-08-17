@@ -1,0 +1,53 @@
+---
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: firestoredatabases.firestore.gcp.example.org
+  labels:
+    provider: gcp
+    service: firestore
+spec:
+  compositeTypeRef:
+    apiVersion: firestore.gcp.example.org/v1alpha1
+    kind: FirestoreDatabase
+  resources:
+    - name: database
+      base:
+        apiVersion: firestore.gcp.upbound.io/v1beta1
+        kind: Database
+        spec:
+          forProvider:
+            locationId: us-central1
+            type: FIRESTORE_NATIVE
+            deleteProtectionState: DELETE_PROTECTION_DISABLED
+            deletionPolicy: DELETE
+          providerConfigRef:
+            name: gcp-provider-config
+      patches:
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.databaseId
+          toFieldPath: metadata.name
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.projectId
+          toFieldPath: spec.forProvider.project
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.region
+          toFieldPath: spec.forProvider.locationId
+        - type: FromCompositeFieldPath
+          fromFieldPath: spec.databaseType
+          toFieldPath: spec.forProvider.type
+        # Publish outputs back to the composite resource status so that
+        # consumers can read the database name, ID and location.
+        - type: ToCompositeFieldPath
+          fromFieldPath: metadata.name
+          toFieldPath: status.databaseName
+        - type: ToCompositeFieldPath
+          fromFieldPath: metadata.name
+          toFieldPath: status.databaseId
+        - type: ToCompositeFieldPath
+          fromFieldPath: status.atProvider.locationId
+          toFieldPath: status.location
+      readinessChecks:
+        - type: MatchString
+          fieldPath: status.atProvider.id
+          matchString: ".*"

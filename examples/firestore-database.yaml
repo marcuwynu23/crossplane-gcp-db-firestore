@@ -1,0 +1,19 @@
+---
+# Direct managed resource example (no Composition required).
+#
+# Replace PROJECT_ID with your GCP project ID and give the database a
+# unique name in your project. Enable the Firestore API first:
+#   gcloud services enable firestore.googleapis.com
+apiVersion: firestore.gcp.upbound.io/v1beta1
+kind: Database
+metadata:
+  name: my-firestore-database
+spec:
+  forProvider:
+    project: PROJECT_ID
+    locationId: us-central1
+    type: FIRESTORE_NATIVE
+    deleteProtectionState: DELETE_PROTECTION_DISABLED
+    deletionPolicy: DELETE
+  providerConfigRef:
+    name: gcp-provider-config
